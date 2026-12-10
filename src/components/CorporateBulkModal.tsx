@@ -17,6 +17,7 @@ export const CorporateBulkModal: React.FC<CorporateBulkModalProps> = ({ isOpen, 
   const [requirements, setRequirements] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
@@ -25,25 +26,23 @@ export const CorporateBulkModal: React.FC<CorporateBulkModalProps> = ({ isOpen, 
     if (!fullName || !phone) return;
 
     setSubmitting(true);
+    setErrorMsg(null);
     try {
       const inquiryMessage = `[Corporate / Bulk Inquiry] Occasion: ${occasion} | Qty: ${quantity} | Company: ${companyName || 'Individual'} | Notes: ${requirements}`;
       
       // Submit as a high-priority support ticket in DB
       await DB.createSupportTicket({
-        user_name: fullName,
-        user_email: email || `${phone.replace(/\D/g, '')}@bulk.vijayrath.com`,
-        user_phone: phone,
+        name: fullName.trim(),
+        email: email.trim() || `${phone.replace(/\D/g, '')}@bulk.vijayrath.com`,
+        phone: phone.trim(),
         subject: `Corporate / Festive Bulk Inquiry: ${quantity} for ${occasion}`,
-        message: inquiryMessage,
-        category: 'Corporate Gifting',
-        priority: 'HIGH'
+        message: inquiryMessage
       });
 
       setSubmitted(true);
     } catch (err) {
       console.error('Failed to submit bulk inquiry:', err);
-      // Still show success since inquiry is critical for customer
-      setSubmitted(true);
+      setErrorMsg('Unable to submit inquiry right now. Please try again or reach us directly on WhatsApp.');
     } finally {
       setSubmitting(false);
     }
@@ -128,6 +127,11 @@ export const CorporateBulkModal: React.FC<CorporateBulkModalProps> = ({ isOpen, 
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-3.5">
+              {errorMsg && (
+                <div className="bg-red-50 border border-red-200 text-red-700 text-xs p-2.5 rounded-lg font-medium">
+                  {errorMsg}
+                </div>
+              )}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-bold text-stone-700 mb-1">

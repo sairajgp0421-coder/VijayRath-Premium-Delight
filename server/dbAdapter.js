@@ -9,11 +9,18 @@ const __dirname = path.dirname(__filename);
 let firestore = null;
 let isInitialized = false;
 
-// Attempt to initialize Firebase Admin with service account
+// Attempt to initialize Firebase Admin with service account (file or env JSON for serverless/Vercel)
 try {
   const serviceAccountPath = path.resolve(__dirname, '../firebase-service-account.json');
-  if (fs.existsSync(serviceAccountPath)) {
-    const serviceAccount = JSON.parse(fs.readFileSync(serviceAccountPath, 'utf8'));
+  let serviceAccount = null;
+
+  if (process.env.FIREBASE_SERVICE_ACCOUNT_JSON) {
+    serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON);
+  } else if (fs.existsSync(serviceAccountPath)) {
+    serviceAccount = JSON.parse(fs.readFileSync(serviceAccountPath, 'utf8'));
+  }
+
+  if (serviceAccount) {
     if (!admin.apps.length) {
       admin.initializeApp({
         credential: admin.credential.cert(serviceAccount)
@@ -23,7 +30,7 @@ try {
     isInitialized = true;
     console.log('[Server DB] Firebase Admin successfully initialized for project:', serviceAccount.project_id);
   } else {
-    console.warn('[Server DB] firebase-service-account.json not found; server will use local fallback store.');
+    console.warn('[Server DB] firebase-service-account.json / FIREBASE_SERVICE_ACCOUNT_JSON not found; server will use local fallback store.');
   }
 } catch (e) {
   console.warn('[Server DB] Firebase Admin initialization failed:', e.message);
