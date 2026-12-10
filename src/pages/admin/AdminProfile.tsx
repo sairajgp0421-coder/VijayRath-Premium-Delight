@@ -44,7 +44,7 @@ export const AdminProfile: React.FC = () => {
       }
 
       if (newPassword) {
-        const fbUser = firebaseAuth.currentUser;
+        const fbUser = firebaseAuth?.currentUser || null;
         if (!isFirebaseConfigured || !fbUser || !fbUser.email) {
           setErrorMsg('Active Firebase email session is required to change password.');
           return;

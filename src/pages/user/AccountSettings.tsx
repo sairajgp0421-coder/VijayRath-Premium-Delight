@@ -14,7 +14,7 @@ export const AccountSettings: React.FC = () => {
   const [error, setError] = useState('');
   const [updating, setUpdating] = useState(false);
 
-  const fbUser = firebaseAuth.currentUser;
+  const fbUser = firebaseAuth?.currentUser || null;
   const hasPasswordProvider = Boolean(
     fbUser?.providerData?.some(p => p.providerId === 'password')
   );

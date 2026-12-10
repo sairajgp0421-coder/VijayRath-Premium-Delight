@@ -114,7 +114,8 @@ export interface PaymentStatusResponse {
   error?: string;
 }
 
-const API_BASE = '/api/payment';
+const CONFIGURED_API_ORIGIN = ((import.meta as any).env?.VITE_API_BASE_URL || '').replace(/\/$/, '');
+const API_BASE = `${CONFIGURED_API_ORIGIN}/api/payment`;
 
 export const PaymentAPI = {
   /**

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { RecaptchaVerifier } from 'firebase/auth';
-import { firebaseAuth } from '../../lib/firebase';
+import { firebaseAuth, isFirebaseConfigured } from '../../lib/firebase';
 import {
   validateIndianMobile,
   maskPhoneNumber,
@@ -88,6 +88,7 @@ export const Login: React.FC = () => {
 
   // Helper to get or initialize invisible RecaptchaVerifier
   const getRecaptchaVerifier = () => {
+    if (!isFirebaseConfigured || !firebaseAuth) return null;
     try {
       if ((window as any).recaptchaVerifier) {
         return (window as any).recaptchaVerifier;
