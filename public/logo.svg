@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 240" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <!-- Gold Metallic Gradients -->
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F5D77F" />
+      <stop offset="30%" stop-color="#D4AF37" />
+      <stop offset="70%" stop-color="#AA771C" />
+      <stop offset="100%" stop-color="#8B5A00" />
+    </linearGradient>
+
+    <linearGradient id="goldTextGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFEAA7" />
+      <stop offset="40%" stop-color="#D4AF37" />
+      <stop offset="100%" stop-color="#996515" />
+    </linearGradient>
+
+    <!-- Rich Crimson Maroon Gradient -->
+    <linearGradient id="maroonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#A5381B" />
+      <stop offset="50%" stop-color="#7C240E" />
+      <stop offset="100%" stop-color="#541505" />
+    </linearGradient>
+    
+    <filter id="royalShadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#541505" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+
+  <!-- Outer Frame / Royal Banner Accent (Optional subtle container) -->
+  <g filter="url(#royalShadow)">
+    
+    <!-- LEFT EMBLEM: Royal Victory Chariot & Crest Icon -->
+    <g transform="translate(15, 10)">
+      <!-- Royal Outer Seal Circular Ring -->
+      <circle cx="105" cy="110" r="92" fill="url(#maroonGrad)" stroke="url(#goldGrad)" stroke-width="4" />
+      <circle cx="105" cy="110" r="84" fill="none" stroke="#F5D77F" stroke-width="1.5" stroke-dasharray="4,3" />
+
+      <!-- Decorative Inner Radial Sunburst Rays -->
+      <g stroke="url(#goldGrad)" stroke-width="1" opacity="0.25">
+        <line x1="105" y1="20" x2="105" y2="200" />
+        <line x1="15" y1="110" x2="195" y2="110" />
+        <line x1="41" y1="46" x2="169" y2="174" />
+        <line x1="41" y1="174" x2="169" y2="46" />
+      </g>
+
+      <!-- Center Royal Chariot ("Rath") & Horse Silhouette Vector Graphics -->
+      <!-- Chariot Dome Canopy -->
+      <path d="M 85 58 C 85 45, 125 45, 125 58 L 130 75 L 80 75 Z" fill="url(#goldGrad)" />
+      <!-- Flag Peak -->
+      <path d="M 105 45 L 105 32 L 118 38 L 105 44" fill="#FFEAA7" />
+      <!-- Chariot Body -->
+      <path d="M 75 75 L 135 75 L 130 115 L 80 115 Z" fill="url(#goldGrad)" stroke="#541505" stroke-width="1" />
+      <rect x="85" y="82" width="40" height="24" rx="3" fill="#541505" opacity="0.6" />
+      
+      <!-- Chariot Wheel 1 (Large Main Wheel) -->
+      <g transform="translate(95, 128)">
+        <circle cx="0" cy="0" r="26" fill="url(#maroonGrad)" stroke="url(#goldGrad)" stroke-width="3" />
+        <circle cx="0" cy="0" r="20" fill="none" stroke="#F5D77F" stroke-width="1" />
+        <!-- 8 Wheel Spokes -->
+        <line x1="0" y1="-20" x2="0" y2="20" stroke="url(#goldGrad)" stroke-width="2" />
+        <line x1="-20" y1="0" x2="20" y2="0" stroke="url(#goldGrad)" stroke-width="2" />
+        <line x1="-14" y1="-14" x2="14" y2="14" stroke="url(#goldGrad)" stroke-width="1.5" />
+        <line x1="-14" y1="14" x2="14" y2="-14" stroke="url(#goldGrad)" stroke-width="1.5" />
+        <circle cx="0" cy="0" r="6" fill="url(#goldGrad)" />
+      </g>
+
+      <!-- Chariot Wheel 2 (Front Wheel) -->
+      <g transform="translate(142, 134)">
+        <circle cx="0" cy="0" r="16" fill="url(#maroonGrad)" stroke="url(#goldGrad)" stroke-width="2.5" />
+        <line x1="0" y1="-12" x2="0" y2="12" stroke="url(#goldGrad)" stroke-width="1.5" />
+        <line x1="-12" y1="0" x2="12" y2="0" stroke="url(#goldGrad)" stroke-width="1.5" />
+        <circle cx="0" cy="0" r="4" fill="url(#goldGrad)" />
+      </g>
+
+      <!-- Galloping Royal Horses Silhouette (Forward Lead) -->
+      <g fill="url(#goldGrad)">
+        <!-- Horse 1 Body & Head -->
+        <path d="M 125 105 C 135 95, 150 90, 160 82 C 162 76, 160 70, 154 68 C 158 64, 168 62, 172 70 C 176 76, 172 85, 166 90 C 172 94, 176 100, 178 110 L 170 115 C 168 106, 162 102, 154 102 L 140 118 L 128 114 Z" />
+        <!-- Reins & Shaft -->
+        <line x1="120" y1="96" x2="162" y2="82" stroke="#FFEAA7" stroke-width="2" />
+        <!-- Crown / Kalgi on Horse -->
+        <path d="M 166 65 L 170 56 L 174 65 Z" fill="#FFEAA7" />
+      </g>
+
+      <!-- Royal Stars & Heritage Arch -->
+      <path d="M 35 110 A 70 70 0 0 1 175 110" fill="none" stroke="url(#goldGrad)" stroke-width="2" stroke-dasharray="2,4" />
+      <polygon points="105,24 108,31 115,31 109,35 111,42 105,37 99,42 101,35 95,31 102,31" fill="url(#goldGrad)" />
+      <polygon points="45,80 47,85 52,85 48,88 50,93 45,90 40,93 42,88 38,85 43,85" fill="url(#goldGrad)" />
+      <polygon points="165,80 167,85 172,85 168,88 170,93 165,90 160,93 162,88 158,85 163,85" fill="url(#goldGrad)" />
+    </g>
+
+    <!-- RIGHT TEXT & BRANDING AREA -->
+    <g transform="translate(230, 20)">
+      
+      <!-- Top Heritage Sub-Badge -->
+      <g transform="translate(0, 15)">
+        <rect x="0" y="0" width="220" height="20" rx="4" fill="#7C240E" />
+        <text x="110" y="14" font-family="'Cinzel', 'Trajan Pro', 'Georgia', serif" font-size="10" font-weight="700" fill="#FFEAA7" text-anchor="middle" letter-spacing="3">
+          ESTABLISHED 1996
+        </text>
+      </g>
+
+      <!-- Main Brand Name: VIJAYRATH -->
+      <text x="0" y="85" font-family="'Playfair Display', 'Cinzel', 'Georgia', 'Times New Roman', serif" font-size="52" font-weight="900" fill="url(#maroonGrad)" stroke="url(#goldGrad)" stroke-width="1.2" letter-spacing="4">
+        VIJAYRATH
+      </text>
+      <!-- Gold Inner Glow Highlight Text -->
+      <text x="0" y="85" font-family="'Playfair Display', 'Cinzel', 'Georgia', 'Times New Roman', serif" font-size="52" font-weight="900" fill="url(#goldTextGrad)" letter-spacing="4" opacity="0.15">
+        VIJAYRATH
+      </text>
+
+      <!-- Gold Ornate Divider Line -->
+      <g transform="translate(0, 98)">
+        <line x1="0" y1="0" x2="340" y2="0" stroke="url(#goldGrad)" stroke-width="2.5" />
+        <!-- Diamond Centerpiece -->
+        <polygon points="170,-6 176,0 170,6 164,0" fill="url(#goldGrad)" />
+        <circle cx="170" cy="0" r="2" fill="#541505" />
+      </g>
+
+      <!-- Sub-Brand: PREMIUM DELITE -->
+      <text x="0" y="126" font-family="'Montserrat', 'Cinzel', 'Arial', sans-serif" font-size="21" font-weight="800" fill="#7C240E" letter-spacing="7">
+        PREMIUM DELITE
+      </text>
+
+      <!-- Tagline / Artisan Specialty -->
+      <g transform="translate(0, 154)">
+        <text x="0" y="0" font-family="'Inter', 'Roboto', 'Arial', sans-serif" font-size="12" font-weight="700" fill="#541505" letter-spacing="1.5">
+          NAMKEEN &amp; BAKERY ARTISANS
+        </text>
+        
+        <!-- Golden Quality Leaf / Star Accents -->
+        <g transform="translate(250, -10)" fill="url(#goldGrad)">
+          <path d="M 0 0 C 10 -8, 20 -8, 25 0 C 20 8, 10 8, 0 0 Z" />
+          <path d="M 12 -4 C 18 -12, 26 -12, 28 -4 Z" />
+        </g>
+      </g>
+
+      <!-- Quality Seal Tags -->
+      <g transform="translate(0, 174)" font-family="sans-serif" font-size="9" font-weight="700" fill="#7C240E">
+        <text x="0" y="0" letter-spacing="1">100% AUTHENTIC • RATLAMI SEV • BIKANERI BHUJIA • FRESH COOKIES</text>
+      </g>
+
+    </g>
+
+  </g>
+</svg>

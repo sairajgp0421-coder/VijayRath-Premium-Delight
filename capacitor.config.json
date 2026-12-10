@@ -1,0 +1,6 @@
+{
+  "appId": "com.vijayrath.app",
+  "appName": "Vijayrath Premium Delite",
+  "webDir": "dist",
+  "bundledWebRuntime": false
+}
