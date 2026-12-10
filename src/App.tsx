@@ -178,7 +178,7 @@ export function App() {
       const timer = setTimeout(() => {
         setShowSplash(false);
         sessionStorage.setItem('vr_splash_shown', 'true');
-      }, 2000);
+      }, 700);
 
       return () => clearTimeout(timer);
     }

@@ -4,17 +4,19 @@ import { useCart } from '../context/CartContext';
 import { ProfileDropdown } from './ProfileDropdown';
 import { LocationSelector } from './LocationSelector';
 import { DB } from '../services/db';
-import { Product } from '../types';
-import { ShoppingCart, Search, Phone, Clock, ArrowRight, Flame, Sparkles, Plus, Check } from 'lucide-react';
+import { Product, ProductVariant } from '../types';
+import { ShoppingCart, Search, Phone, Clock, ArrowRight, Flame, Sparkles, Plus, Check, Menu, X } from 'lucide-react';
 
 export const Header: React.FC = () => {
   const { cartCount, addToCart } = useCart();
   const [searchQuery, setSearchQuery] = useState('');
+  const [mobileSearchQuery, setMobileSearchQuery] = useState('');
   const [productsList, setProductsList] = useState<Product[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [addedItemMap, setAddedItemMap] = useState<Record<string, boolean>>({});
   const [showHeader, setShowHeader] = useState(true);
-  const [lastScrollY, setLastScrollY] = useState(0);
+  const lastScrollYRef = useRef(0);
   const searchRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
 
@@ -26,23 +28,24 @@ export const Header: React.FC = () => {
       const currentScrollY = window.scrollY;
       if (currentScrollY < 30) {
         setShowHeader(true);
-      } else if (currentScrollY > lastScrollY && currentScrollY > 70) {
+      } else if (currentScrollY > lastScrollYRef.current && currentScrollY > 70) {
         setShowHeader(false);
-      } else if (currentScrollY < lastScrollY) {
+        setMobileMenuOpen(false);
+      } else if (currentScrollY < lastScrollYRef.current) {
         setShowHeader(true);
       }
-      setLastScrollY(currentScrollY);
+      lastScrollYRef.current = currentScrollY;
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [lastScrollY]);
+  }, []);
 
   useEffect(() => {
     async function loadProducts() {
       try {
         const data = await DB.getProducts();
-        setProductsList(data);
+        setProductsList(data.filter(p => p.is_available !== false && !p.is_deleted));
       } catch (err) {
         console.error('Search products load error:', err);
       }
@@ -74,7 +77,21 @@ export const Header: React.FC = () => {
   const handleQuickAdd = (e: React.MouseEvent, product: Product) => {
     e.preventDefault();
     e.stopPropagation();
-    addToCart(product, product.variants?.[0] || null, 1);
+    const defaultVariant: ProductVariant =
+      product.variants && product.variants.length > 0
+        ? product.variants[0]
+        : {
+            id: `v-default-${product.id}`,
+            product_id: product.id,
+            weight_label: '500g',
+            price: product.price,
+            discount_price: product.discount_price,
+            stock: product.stock_quantity
+          };
+    const availableStock = defaultVariant.stock ?? product.stock_quantity ?? 0;
+    if (availableStock <= 0) return;
+
+    addToCart(product, defaultVariant, 1);
     setAddedItemMap(prev => ({ ...prev, [product.id]: true }));
     setTimeout(() => {
       setAddedItemMap(prev => ({ ...prev, [product.id]: false }));
@@ -134,7 +151,10 @@ export const Header: React.FC = () => {
             No matching products found for "{searchQuery}".
           </div>
         ) : (
-          suggestions.map((item) => (
+          suggestions.map((item) => {
+            const firstStock = item.variants?.[0]?.stock ?? item.stock_quantity ?? 0;
+            const isOutOfStock = firstStock <= 0;
+            return (
             <div
               key={item.id}
               className="flex items-center justify-between p-2 sm:p-2.5 hover:bg-amber-50/30 transition border-b border-stone-50 last:border-0"
@@ -150,6 +170,10 @@ export const Header: React.FC = () => {
                 <img
                   src={item.image_url}
                   alt={item.name}
+                  loading="lazy"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).src = '/images/products/ratlami_sev.jpg';
+                  }}
                   className="w-10 h-10 object-cover rounded-md bg-stone-100 shrink-0 border border-stone-200 shadow-2xs"
                 />
                 <div className="flex-1 min-w-0">
@@ -157,7 +181,7 @@ export const Header: React.FC = () => {
                     {item.name}
                   </p>
                   <div className="flex items-center gap-1.5 text-[10px]">
-                    <span className="text-stone-400">{item.category_name}</span>
+                    <span className="text-stone-500">{item.category_name}</span>
                     <span className="text-stone-300">•</span>
                     <span className="font-extrabold text-[#8C3B1B]">
                       ₹{item.discount_price || item.price}
@@ -168,14 +192,19 @@ export const Header: React.FC = () => {
 
               <button
                 type="button"
+                disabled={isOutOfStock}
                 onClick={(e) => handleQuickAdd(e, item)}
                 className={`ml-2 px-2 py-1 text-[10px] font-bold rounded transition shrink-0 flex items-center gap-0.5 ${
-                  addedItemMap[item.id]
+                  isOutOfStock
+                    ? 'bg-stone-200 text-stone-500 cursor-not-allowed'
+                    : addedItemMap[item.id]
                     ? 'bg-green-700 text-white'
                     : 'bg-[#8C3B1B] hover:bg-[#6D2E15] text-white shadow-2xs'
                 }`}
               >
-                {addedItemMap[item.id] ? (
+                {isOutOfStock ? (
+                  <span>OUT</span>
+                ) : addedItemMap[item.id] ? (
                   <>
                     <Check className="w-3 h-3" />
                     Added
@@ -188,7 +217,8 @@ export const Header: React.FC = () => {
                 )}
               </button>
             </div>
-          ))
+            );
+          })
         )}
       </div>
 
@@ -303,8 +333,60 @@ export const Header: React.FC = () => {
 
           {/* PROFILE ICON DROPDOWN */}
           <ProfileDropdown />
+
+          {/* MOBILE MENU TOGGLE */}
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(prev => !prev)}
+            className="lg:hidden p-1.5 sm:p-2 text-stone-700 hover:text-[#8C3B1B] border border-stone-200 rounded-full hover:bg-stone-50"
+            aria-label={mobileMenuOpen ? 'Close Navigation Menu' : 'Open Navigation Menu'}
+            aria-expanded={mobileMenuOpen}
+          >
+            {mobileMenuOpen ? <X className="w-4 h-4 sm:w-5 sm:h-5" /> : <Menu className="w-4 h-4 sm:w-5 sm:h-5" />}
+          </button>
         </div>
       </div>
+
+      {/* MOBILE NAVIGATION & SEARCH DRAWER */}
+      {mobileMenuOpen && (
+        <div className="lg:hidden border-t border-stone-200 bg-white px-4 py-3 space-y-3 shadow-md">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (mobileSearchQuery.trim()) {
+                navigate(`/products?search=${encodeURIComponent(mobileSearchQuery.trim())}`);
+                setMobileSearchQuery('');
+                setMobileMenuOpen(false);
+              }
+            }}
+            className="md:hidden relative"
+          >
+            <input
+              type="text"
+              placeholder="Search Namkeen, Cookies, Cakes..."
+              value={mobileSearchQuery}
+              onChange={(e) => setMobileSearchQuery(e.target.value)}
+              className="w-full pl-3 pr-9 py-2 text-xs border border-stone-300 rounded-md focus:outline-none focus:border-[#8C3B1B] bg-stone-50 text-stone-900"
+            />
+            <button
+              type="submit"
+              className="absolute right-0 top-0 bottom-0 px-3 flex items-center justify-center text-stone-500 hover:text-[#8C3B1B]"
+              aria-label="Search Products"
+            >
+              <Search className="w-4 h-4" />
+            </button>
+          </form>
+
+          <nav className="grid grid-cols-2 gap-1.5 text-xs font-semibold">
+            <Link to="/" onClick={() => setMobileMenuOpen(false)} className="px-3 py-2 rounded-md hover:bg-amber-50 text-stone-800 hover:text-[#8C3B1B]">Home</Link>
+            <Link to="/products" onClick={() => setMobileMenuOpen(false)} className="px-3 py-2 rounded-md hover:bg-amber-50 text-stone-800 hover:text-[#8C3B1B]">Products</Link>
+            <Link to="/categories" onClick={() => setMobileMenuOpen(false)} className="px-3 py-2 rounded-md hover:bg-amber-50 text-stone-800 hover:text-[#8C3B1B]">Categories</Link>
+            <Link to="/about" onClick={() => setMobileMenuOpen(false)} className="px-3 py-2 rounded-md hover:bg-amber-50 text-stone-800 hover:text-[#8C3B1B]">About Us</Link>
+            <Link to="/faq" onClick={() => setMobileMenuOpen(false)} className="px-3 py-2 rounded-md hover:bg-amber-50 text-stone-800 hover:text-[#8C3B1B]">FAQ</Link>
+            <Link to="/customer-care" onClick={() => setMobileMenuOpen(false)} className="px-3 py-2 rounded-md hover:bg-amber-50 text-stone-800 hover:text-[#8C3B1B]">Customer Care</Link>
+          </nav>
+        </div>
+      )}
     </header>
   );
 };

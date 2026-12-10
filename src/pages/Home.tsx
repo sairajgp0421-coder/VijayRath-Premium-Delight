@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { DB } from '../services/db';
-import { Product, Category, FAQItem } from '../types';
+import { Product, Category, FAQItem, BusinessSettings, ProductVariant } from '../types';
 import { useCart } from '../context/CartContext';
 import { ProductCard } from '../components/ProductCard';
 import { ShieldCheck, Award, Truck, Sparkles, ArrowRight, HelpCircle, PhoneCall, CheckCircle, Search, Flame, Plus, Check, Gift } from 'lucide-react';
@@ -13,6 +13,7 @@ export const Home: React.FC = () => {
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [faqs, setFaqs] = useState<FAQItem[]>([]);
+  const [settings, setSettings] = useState<BusinessSettings | null>(null);
   const [loading, setLoading] = useState(true);
   const [isBulkModalOpen, setIsBulkModalOpen] = useState(false);
   const [homeSearchQuery, setHomeSearchQuery] = useState('');
@@ -25,14 +26,16 @@ export const Home: React.FC = () => {
   useEffect(() => {
     async function loadData() {
       try {
-        const [prods, cats, faqData] = await Promise.all([
+        const [prods, cats, faqData, bizSettings] = await Promise.all([
           DB.getProducts(),
           DB.getCategories(),
-          DB.getFAQs()
+          DB.getFAQs(),
+          DB.getBusinessSettings()
         ]);
-        setProducts(prods);
-        setCategories(cats);
-        setFaqs(faqData.slice(0, 4));
+        setProducts(prods.filter(p => p.is_available !== false && !p.is_deleted));
+        setCategories(cats.filter(c => c.is_active !== false && !c.is_deleted));
+        setFaqs(faqData.filter(f => f.is_active !== false).slice(0, 4));
+        setSettings(bizSettings);
       } catch (err) {
         console.error('Home page data load error:', err);
       } finally {
@@ -65,12 +68,33 @@ export const Home: React.FC = () => {
   const handleQuickAdd = (e: React.MouseEvent, product: Product) => {
     e.preventDefault();
     e.stopPropagation();
-    addToCart(product, product.variants?.[0] || null, 1);
+    const defaultVariant: ProductVariant =
+      product.variants && product.variants.length > 0
+        ? product.variants[0]
+        : {
+            id: `v-default-${product.id}`,
+            product_id: product.id,
+            weight_label: '500g',
+            price: product.price,
+            discount_price: product.discount_price,
+            stock: product.stock_quantity
+          };
+    const availableStock = defaultVariant.stock ?? product.stock_quantity ?? 0;
+    if (availableStock <= 0) return;
+
+    addToCart(product, defaultVariant, 1);
     setAddedItemMap(prev => ({ ...prev, [product.id]: true }));
     setTimeout(() => {
       setAddedItemMap(prev => ({ ...prev, [product.id]: false }));
     }, 1500);
   };
+
+  const hasComboCategory = categories.some(
+    c => c.name.toLowerCase() === 'festive combos & hampers'
+  );
+  const comboPacksUrl = hasComboCategory
+    ? '/products?category=Festive%20Combos%20%26%20Hampers'
+    : '/products';
 
   const searchRecommendations = homeSearchQuery.trim().length >= 1
     ? products.filter(p =>
@@ -184,7 +208,10 @@ export const Home: React.FC = () => {
                         No matching products found for "{homeSearchQuery}".
                       </div>
                     ) : (
-                      searchRecommendations.map((item) => (
+                      searchRecommendations.map((item) => {
+                        const firstStock = item.variants?.[0]?.stock ?? item.stock_quantity ?? 0;
+                        const isOutOfStock = firstStock <= 0;
+                        return (
                         <div
                           key={item.id}
                           className="flex items-center justify-between p-2 sm:p-2.5 hover:bg-amber-50/30 transition border-b border-stone-50 last:border-0"
@@ -197,6 +224,10 @@ export const Home: React.FC = () => {
                             <img
                               src={item.image_url}
                               alt={item.name}
+                              loading="lazy"
+                              onError={(e) => {
+                                (e.target as HTMLImageElement).src = '/images/products/ratlami_sev.jpg';
+                              }}
                               className="w-10 h-10 object-cover rounded-md bg-stone-100 shrink-0 border border-stone-200 shadow-2xs"
                             />
                             <div className="flex-1 min-w-0">
@@ -204,7 +235,7 @@ export const Home: React.FC = () => {
                                 {item.name}
                               </p>
                               <div className="flex items-center gap-1.5 text-[10px]">
-                                <span className="text-stone-400">{item.category_name}</span>
+                                <span className="text-stone-500">{item.category_name}</span>
                                 <span className="text-stone-300">•</span>
                                 <span className="font-extrabold text-[#8C3B1B]">
                                   ₹{item.discount_price || item.price}
@@ -215,14 +246,19 @@ export const Home: React.FC = () => {
 
                           <button
                             type="button"
+                            disabled={isOutOfStock}
                             onClick={(e) => handleQuickAdd(e, item)}
                             className={`ml-2 px-2 py-1 text-[10px] font-bold rounded transition shrink-0 flex items-center gap-0.5 ${
-                              addedItemMap[item.id]
+                              isOutOfStock
+                                ? 'bg-stone-200 text-stone-500 cursor-not-allowed'
+                                : addedItemMap[item.id]
                                 ? 'bg-green-700 text-white'
                                 : 'bg-[#8C3B1B] hover:bg-[#6D2E15] text-white shadow-2xs'
                             }`}
                           >
-                            {addedItemMap[item.id] ? (
+                            {isOutOfStock ? (
+                              <span>OUT</span>
+                            ) : addedItemMap[item.id] ? (
                               <>
                                 <Check className="w-3 h-3" />
                                 Added
@@ -235,7 +271,8 @@ export const Home: React.FC = () => {
                             )}
                           </button>
                         </div>
-                      ))
+                        );
+                      })
                     )}
                   </div>
 
@@ -307,28 +344,40 @@ export const Home: React.FC = () => {
           </Link>
         </div>
 
-        <div className="grid grid-cols-3 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 sm:gap-3">
-          {categories.map((cat) => (
-            <Link
-              key={cat.id}
-              to={`/products?category=${encodeURIComponent(cat.name)}`}
-              className="bg-white border border-stone-200/90 rounded-lg p-1.5 sm:p-2 text-center block group hover:border-[#8C3B1B] shadow-[0_2px_6px_rgba(0,0,0,0.06)] hover:shadow-[0_6px_14px_rgba(0,0,0,0.12)] transition-all duration-200"
-            >
-              <div className="h-14 sm:h-20 w-full rounded-md bg-stone-100/80 overflow-hidden mb-1 border border-stone-200/60 shadow-inner relative">
-                <img
-                  src={cat.image_url}
-                  alt={cat.name}
-                  className="w-full h-full object-cover object-center transform group-hover:scale-105 transition-transform duration-300 rounded-md"
-                />
-                <div className="absolute inset-0 ring-1 ring-black/5 rounded-md pointer-events-none"></div>
-              </div>
-              <h3 className="font-extrabold text-stone-900 text-[10px] sm:text-xs line-clamp-1 group-hover:text-[#8C3B1B]">
-                {cat.name}
-              </h3>
-              <span className="text-[8px] sm:text-[10px] text-stone-400 font-semibold block uppercase tracking-wider">{cat.type}</span>
-            </Link>
-          ))}
-        </div>
+        {loading ? (
+          <div className="py-6 text-center text-stone-500 text-xs">Loading categories...</div>
+        ) : categories.length === 0 ? (
+          <div className="py-6 text-center text-stone-500 text-xs bg-white border border-stone-200 rounded-lg">
+            Categories are being updated. Please check back shortly.
+          </div>
+        ) : (
+          <div className="grid grid-cols-3 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 sm:gap-3">
+            {categories.map((cat) => (
+              <Link
+                key={cat.id}
+                to={`/products?category=${encodeURIComponent(cat.name)}`}
+                className="bg-white border border-stone-200/90 rounded-lg p-1.5 sm:p-2 text-center block group hover:border-[#8C3B1B] shadow-[0_2px_6px_rgba(0,0,0,0.06)] hover:shadow-[0_6px_14px_rgba(0,0,0,0.12)] transition-all duration-200"
+              >
+                <div className="h-14 sm:h-20 w-full rounded-md bg-stone-100/80 overflow-hidden mb-1 border border-stone-200/60 shadow-inner relative">
+                  <img
+                    src={cat.image_url}
+                    alt={cat.name}
+                    loading="lazy"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).src = '/images/products/ratlami_sev.jpg';
+                    }}
+                    className="w-full h-full object-cover object-center transform group-hover:scale-105 transition-transform duration-300 rounded-md"
+                  />
+                  <div className="absolute inset-0 ring-1 ring-black/5 rounded-md pointer-events-none"></div>
+                </div>
+                <h3 className="font-extrabold text-stone-900 text-[10px] sm:text-xs line-clamp-1 group-hover:text-[#8C3B1B]">
+                  {cat.name}
+                </h3>
+                <span className="text-[8px] sm:text-[10px] text-stone-500 font-semibold block uppercase tracking-wider">{cat.type}</span>
+              </Link>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* 3. FEATURED PRODUCTS (2 PER ROW ON MOBILE) */}
@@ -349,6 +398,10 @@ export const Home: React.FC = () => {
 
           {loading ? (
             <div className="py-8 text-center text-stone-500 text-xs">Loading catalog...</div>
+          ) : featuredProducts.length === 0 ? (
+            <div className="py-8 text-center text-stone-500 text-xs">
+              Featured products will appear here soon. <Link to="/products" className="text-[#8C3B1B] font-bold underline">Browse all products</Link>.
+            </div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-6">
               {featuredProducts.slice(0, 4).map((p) => (
@@ -372,11 +425,17 @@ export const Home: React.FC = () => {
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-6">
-            {namkeenProducts.slice(0, 3).map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </div>
+          {loading ? (
+            <div className="py-6 text-center text-stone-500 text-xs">Loading Namkeen specialties...</div>
+          ) : namkeenProducts.length === 0 ? (
+            <div className="py-6 text-center text-stone-500 text-xs">No Namkeen items available right now.</div>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-6">
+              {namkeenProducts.slice(0, 3).map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
@@ -393,11 +452,17 @@ export const Home: React.FC = () => {
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-6">
-            {bakeryProducts.slice(0, 3).map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </div>
+          {loading ? (
+            <div className="py-6 text-center text-stone-500 text-xs">Loading Bakery delights...</div>
+          ) : bakeryProducts.length === 0 ? (
+            <div className="py-6 text-center text-stone-500 text-xs">No Bakery items available right now.</div>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-6">
+              {bakeryProducts.slice(0, 3).map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
@@ -426,7 +491,7 @@ export const Home: React.FC = () => {
               <span>Get Bulk Gifting Quote</span>
             </button>
             <Link
-              to="/products?category=Festive%20Combos%20%26%20Hampers"
+              to={comboPacksUrl}
               className="bg-black/30 hover:bg-black/50 text-white font-bold text-xs sm:text-sm py-3 px-5 rounded-xl border border-white/20 transition flex items-center justify-center gap-1 text-center"
             >
               <span>View Combo Packs</span>
@@ -462,7 +527,7 @@ export const Home: React.FC = () => {
               <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-full bg-amber-100 text-[#8C3B1B] mx-auto flex items-center justify-center">
                 <Award className="w-5 h-5 sm:w-6 sm:h-6" />
               </div>
-              <h3 className="font-bold text-stone-900 text-xs sm:text-sm">29+ Yrs Heritage</h3>
+              <h3 className="font-bold text-stone-900 text-xs sm:text-sm">30+ Yrs Heritage</h3>
               <p className="text-[11px] text-stone-500 leading-tight">Authentic heirloom recipes preserving genuine Indian taste.</p>
             </div>
 
@@ -501,17 +566,23 @@ export const Home: React.FC = () => {
             </div>
 
             <div className="space-y-2">
-              {faqs.map((faq) => (
-                <div key={faq.id} className="bg-white border border-stone-200 rounded-md p-3">
-                  <h3 className="font-bold text-stone-900 text-xs mb-1 flex items-center gap-1.5">
-                    <HelpCircle className="w-3.5 h-3.5 text-[#8C3B1B] shrink-0" />
-                    {faq.question}
-                  </h3>
-                  <p className="text-[11px] text-stone-600 pl-5 leading-relaxed">
-                    {faq.answer}
-                  </p>
+              {faqs.length === 0 ? (
+                <div className="bg-white border border-stone-200 rounded-md p-4 text-xs text-stone-500">
+                  {loading ? 'Loading FAQs...' : 'No FAQs available right now.'}
                 </div>
-              ))}
+              ) : (
+                faqs.map((faq) => (
+                  <div key={faq.id} className="bg-white border border-stone-200 rounded-md p-3">
+                    <h3 className="font-bold text-stone-900 text-xs mb-1 flex items-center gap-1.5">
+                      <HelpCircle className="w-3.5 h-3.5 text-[#8C3B1B] shrink-0" />
+                      {faq.question}
+                    </h3>
+                    <p className="text-[11px] text-stone-600 pl-5 leading-relaxed">
+                      {faq.answer}
+                    </p>
+                  </div>
+                ))
+              )}
             </div>
           </div>
 
@@ -526,11 +597,11 @@ export const Home: React.FC = () => {
               <div className="bg-white/10 p-3 rounded space-y-1.5 text-xs">
                 <div className="flex items-center gap-2">
                   <PhoneCall className="w-3.5 h-3.5 text-amber-200" />
-                  <span>Call Us: +91 63551 41378</span>
+                  <span>Call Us: {settings?.customer_care_phone || '+91 63551 41378'}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <HelpCircle className="w-3.5 h-3.5 text-amber-200" />
-                  <span>Website: vijayrathfood.com</span>
+                  <span>Support: {settings?.customer_care_email || 'support@vijayrathfood.com'}</span>
                 </div>
               </div>
 

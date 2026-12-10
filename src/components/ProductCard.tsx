@@ -25,10 +25,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
 
   const displayPrice = selectedVariant.discount_price || selectedVariant.price || product.discount_price || product.price;
   const originalPrice = selectedVariant.discount_price ? selectedVariant.price : product.discount_price ? product.price : null;
+  const effectiveStock = selectedVariant.stock ?? product.stock_quantity ?? 0;
+  const isInStock = product.is_available !== false && effectiveStock > 0;
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    if (!isInStock) return;
     addToCart(product, selectedVariant, 1);
     setAdded(true);
     setTimeout(() => setAdded(false), 1500);
@@ -74,8 +77,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
                 {product.category_name || 'Namkeen'}
               </span>
             </div>
-            <span className={`text-[7px] sm:text-[9px] font-extrabold px-1 py-0.1 rounded shrink-0 ${product.stock_quantity > 0 ? 'bg-green-50 text-green-700 border border-green-200' : 'bg-red-50 text-red-700'}`}>
-              {product.stock_quantity > 0 ? 'IN STOCK' : 'OUT'}
+            <span className={`text-[7px] sm:text-[9px] font-extrabold px-1 py-0.1 rounded shrink-0 ${isInStock ? 'bg-green-50 text-green-700 border border-green-200' : 'bg-red-50 text-red-700'}`}>
+              {isInStock ? 'IN STOCK' : 'OUT'}
             </span>
           </div>
 
@@ -132,11 +135,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         <button
           type="button"
           onClick={handleAddToCart}
-          disabled={product.stock_quantity <= 0}
+          disabled={!isInStock}
           className={`px-1.5 py-1 sm:px-2.5 sm:py-1.5 text-[9px] sm:text-xs font-bold rounded flex items-center justify-center gap-0.5 shrink-0 ${
             added
               ? 'bg-green-700 text-white'
-              : product.stock_quantity > 0
+              : isInStock
               ? 'bg-[#8C3B1B] text-white hover:bg-[#6F2E14]'
               : 'bg-stone-200 text-stone-500 cursor-not-allowed'
           }`}
