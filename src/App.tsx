@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useCallback } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation, Navigate, useParams } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
@@ -173,27 +173,18 @@ export function App() {
     return !sessionStorage.getItem('vr_splash_shown');
   });
 
-  useEffect(() => {
-    if (showSplash) {
-      const timer = setTimeout(() => {
-        setShowSplash(false);
-        sessionStorage.setItem('vr_splash_shown', 'true');
-      }, 700);
-
-      return () => clearTimeout(timer);
-    }
-  }, [showSplash]);
+  const handleSplashFinish = useCallback(() => {
+    sessionStorage.setItem('vr_splash_shown', 'true');
+    setShowSplash(false);
+  }, []);
 
   return (
     <AuthProvider>
       <CartProvider>
-        {showSplash ? (
-          <SplashScreen />
-        ) : (
-          <Router>
-            <LayoutWrapper />
-          </Router>
-        )}
+        <Router>
+          <LayoutWrapper />
+        </Router>
+        {showSplash && <SplashScreen onFinish={handleSplashFinish} />}
       </CartProvider>
     </AuthProvider>
   );
