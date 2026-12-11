@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { DB } from '../../services/db';
 import { ProductReview } from '../../types';
-import { Star, CheckCircle2, XCircle, EyeOff, ShieldCheck, Filter } from 'lucide-react';
+import { Star, CheckCircle2, XCircle, EyeOff, Filter } from 'lucide-react';
 
 export const AdminReviews: React.FC = () => {
   const [reviews, setReviews] = useState<ProductReview[]>([]);

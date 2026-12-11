@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Order } from '../types';
-import { X, Printer, ShieldCheck, FileText, Receipt, CheckCircle2 } from 'lucide-react';
+import { X, Printer, ShieldCheck, FileText, Receipt } from 'lucide-react';
 
 interface InvoiceModalProps {
   order: Order | null;
@@ -30,8 +30,6 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, onClose }) =>
   });
 
   const isPaid = order.payment_status === 'PAID';
-  const isFailed = order.payment_status === 'FAILED';
-  const isRefunded = order.status === 'CANCELLED' && isPaid;
 
   const gstAmount = order.tax_amount || Number((order.subtotal * 0.05).toFixed(2));
   const cgst = Number((gstAmount / 2).toFixed(2));

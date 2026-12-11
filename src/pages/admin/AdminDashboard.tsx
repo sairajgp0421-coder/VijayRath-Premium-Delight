@@ -4,7 +4,7 @@ import { DB } from '../../services/db';
 import { DashboardStats, Order, Product, SupportTicket, AuditLogEntry } from '../../types';
 import { 
   IndianRupee, ShoppingBag, ShoppingCart, Clock, CheckCircle2, XCircle, Users, 
-  AlertTriangle, ArrowUpRight, ShieldCheck, ChevronRight, Package, MessageSquare 
+  AlertTriangle, ShieldCheck, ChevronRight, Package, MessageSquare 
 } from 'lucide-react';
 
 export const AdminDashboard: React.FC = () => {

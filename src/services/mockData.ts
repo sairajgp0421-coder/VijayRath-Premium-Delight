@@ -1,4 +1,4 @@
-import { Category, Product, Coupon, DeliveryPincode, FAQItem, BusinessSettings } from '../types';
+import { Category, Product, Coupon, DeliveryPincode, FAQItem } from '../types';
 
 export const INITIAL_CATEGORIES: Category[] = [
   {

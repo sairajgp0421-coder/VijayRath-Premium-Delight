@@ -7,7 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { ProductCard } from '../components/ProductCard';
 import { 
   ShoppingCart, Zap, ArrowLeft, 
-  MapPin, Star, Share2, Sparkles,
+  Star, Share2, Sparkles,
   Clock, ShieldCheck, Truck, Award, CheckCircle2, PackageCheck
 } from 'lucide-react';
 import { VegMark } from '../components/VegMark';

@@ -8,8 +8,7 @@ import {
   updateDoc,
   deleteDoc,
   query,
-  where,
-  orderBy
+  where
 } from 'firebase/firestore';
 import { firestore, isFirebaseConfigured } from '../lib/firebase';
 import {
@@ -31,8 +30,7 @@ import {
   ReviewStatus,
   SupportStatus,
   PaymentRecord,
-  PaymentStatus,
-  PaymentProvider
+  PaymentStatus
 } from '../types';
 
 // Utility helper to strip undefined fields recursively for Firestore compatibility
@@ -745,18 +743,6 @@ export class FirebaseDatabaseService {
   // ------------------------------------------
   // 13. USER PROFILES / CUSTOMERS
   // ------------------------------------------
-  static async syncUserProfile(profile: UserProfile): Promise<boolean> {
-    if (!isFirebaseConfigured || !profile.id) return false;
-    try {
-      const docRef = doc(firestore, 'profiles', profile.id);
-      await setDoc(docRef, { ...profile, updated_at: new Date().toISOString() }, { merge: true });
-      return true;
-    } catch (err) {
-      console.error('Firestore syncUserProfile error:', err);
-      return false;
-    }
-  }
-
   static async getCustomers(): Promise<UserProfile[]> {
     if (!isFirebaseConfigured) return [];
     try {

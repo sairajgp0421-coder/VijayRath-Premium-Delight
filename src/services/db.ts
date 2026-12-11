@@ -27,8 +27,7 @@ import {
   ReviewStatus,
   SupportStatus,
   PaymentRecord,
-  PaymentStatus,
-  PaymentProvider
+  PaymentStatus
 } from '../types';
 
 const STORAGE_KEYS = {
@@ -66,19 +65,6 @@ function setLocalData<T>(key: string, val: T): void {
   } catch (e) {
     console.warn('Failed to save to localStorage:', e);
   }
-}
-
-// Distance helper using Haversine formula
-function calculateHaversineDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
-  const R = 6371; // Earth radius in km
-  const dLat = ((lat2 - lat1) * Math.PI) / 180;
-  const dLon = ((lon2 - lon1) * Math.PI) / 180;
-  const a =
-    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  const distance = R * c;
-  return Number(distance.toFixed(2));
 }
 
 // Fallback configuration settings
@@ -1075,79 +1061,6 @@ class DatabaseService {
     const merged = { ...current, ...settings };
     setLocalData(STORAGE_KEYS.SETTINGS, merged);
     return merged;
-  }
-
-  static async calculateDeliveryEligibilityAndFee(
-    customerLat: number,
-    customerLon: number,
-    cartSubtotal: number
-  ): Promise<{
-    is_eligible: boolean;
-    distance_km: number;
-    shipping_fee: number;
-    is_free_delivery: boolean;
-    max_service_radius_km: number;
-    free_delivery_radius_km: number;
-    min_order_free_delivery: number;
-    status: 'ELIGIBLE' | 'OUTSIDE_SERVICE_AREA' | 'PERMISSION_REQUIRED' | 'LOCATION_ERROR';
-    message: string;
-  }> {
-    const settings = await this.getBusinessSettings();
-    const distance = calculateHaversineDistance(
-      settings.shop_latitude || 22.7196,
-      settings.shop_longitude || 75.8577,
-      customerLat,
-      customerLon
-    );
-
-    const maxRadius = 0;
-    const freeRadius = settings.free_delivery_radius_km || 2.0;
-    const minFreeOrder = settings.min_order_free_delivery || 250.0;
-    const ratePerKm = settings.charge_per_km || 10.0;
-    const rounding = settings.distance_rounding_method || 'EXACT';
-
-    // Check Free Delivery Eligibility
-    if (distance <= freeRadius && cartSubtotal >= minFreeOrder) {
-      return {
-        is_eligible: true,
-        distance_km: distance,
-        shipping_fee: 0,
-        is_free_delivery: true,
-        max_service_radius_km: maxRadius,
-        free_delivery_radius_km: freeRadius,
-        min_order_free_delivery: minFreeOrder,
-        status: 'ELIGIBLE',
-        message: `Eligible for FREE DELIVERY (${distance} KM from shop)!`
-      };
-    }
-
-    // Distance-Based Pricing Calculation
-    let billableDistance = distance;
-    if (rounding === 'ROUND_UP') billableDistance = Math.ceil(distance);
-    else if (rounding === 'ROUND_DOWN') billableDistance = Math.floor(distance);
-    else if (rounding === 'NEAREST') billableDistance = Math.round(distance);
-
-    let fee = Number((billableDistance * ratePerKm).toFixed(2));
-    if (settings.min_delivery_charge && fee < settings.min_delivery_charge) {
-      fee = settings.min_delivery_charge;
-    }
-
-    let noteMessage = `Delivery distance: ${distance} KM. Calculated delivery charge: ₹${fee}.`;
-    if (distance <= freeRadius && cartSubtotal < minFreeOrder) {
-      noteMessage = `Add ₹${(minFreeOrder - cartSubtotal).toFixed(2)} more for FREE delivery! Distance: ${distance} KM. Delivery charge: ₹${fee}.`;
-    }
-
-    return {
-      is_eligible: true,
-      distance_km: distance,
-      shipping_fee: fee,
-      is_free_delivery: false,
-      max_service_radius_km: maxRadius,
-      free_delivery_radius_km: freeRadius,
-      min_order_free_delivery: minFreeOrder,
-      status: 'ELIGIBLE',
-      message: noteMessage
-    };
   }
 
   // ----------------------------------------

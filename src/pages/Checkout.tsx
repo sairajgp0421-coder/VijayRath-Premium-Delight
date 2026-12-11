@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { DB } from '../services/db';
 import { Address } from '../types';
 import { 
-  ShieldCheck, ArrowLeft, ArrowRight, QrCode, Lock, Smartphone, CreditCard, 
+  ShieldCheck, ArrowLeft, ArrowRight, QrCode, Lock, Smartphone, 
   CheckCircle2, MapPin, User, Edit3, Truck 
 } from 'lucide-react';
 import { UpiQrPaymentModal } from '../components/payment/UpiQrPaymentModal';

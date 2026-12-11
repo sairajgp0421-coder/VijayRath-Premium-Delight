@@ -4,7 +4,7 @@ import { DB } from '../../services/db';
 import { Order, OrderStatus } from '../../types';
 import { 
   Search, Filter, Eye, Clock, X, Download, Printer,
-  MessageSquare, Send, Smartphone, Truck, CheckCircle2
+  MessageSquare, Send, Truck, CheckCircle2
 } from 'lucide-react';
 import { exportToCSV } from '../../utils/exportCSV';
 import { InvoiceModal } from '../../components/InvoiceModal';

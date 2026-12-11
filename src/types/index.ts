@@ -243,15 +243,6 @@ export interface Coupon {
   created_at: string;
 }
 
-export interface CouponUsage {
-  id: string;
-  coupon_id: string;
-  order_id: string;
-  user_id?: string;
-  discount_amount: number;
-  used_at: string;
-}
-
 // 4. DELIVERY & PINCODE MANAGEMENT
 export interface DeliveryPincode {
   id: string;
@@ -310,17 +301,6 @@ export interface AuditLogEntry {
 }
 
 export type DistanceRoundingMethod = 'EXACT' | 'ROUND_UP' | 'ROUND_DOWN' | 'NEAREST';
-
-export interface CustomerLocation {
-  latitude: number;
-  longitude: number;
-  accuracy: number;
-  distance_km: number;
-  is_eligible: boolean;
-  timestamp: string;
-  status: 'ELIGIBLE' | 'OUTSIDE_SERVICE_AREA' | 'PERMISSION_REQUIRED' | 'LOCATION_ERROR' | 'POOR_ACCURACY';
-  message: string;
-}
 
 // 8. BUSINESS SETTINGS & GEOLOCATION PRICING
 export interface BusinessSettings {
